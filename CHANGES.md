@@ -2,6 +2,9 @@
 
 ## 1.3 R4 (2026101403)
 
+- A skill that is disabled or archived in *Manage skills* no longer awards points on course completion in
+  courses where it is still enabled; Activity skills no longer awards points for it either (SKI-240).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
