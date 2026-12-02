@@ -181,7 +181,7 @@ $string['uponcompletion_help'] = '<ul><li><b>Add Points:</b> Upon course complet
 <li><b>Force Level:</b> Upon course completion, adjust the points to match the amount required for the chosen level, regardless of the student\'s prior level/points. This may lead to students having fewer points than before.</li></ul>';
 $string['uponcompletionresult'] = 'Upon completion';
 $string['uponmodcompletion'] = 'Upon activity completion';
-$string['uponmodcompletion_help'] = '<ul><li><b>Add Points:</b> Upon course module completion, award the specified number of skill points. (Note: Entering negative numbers will result in a reduction of points.)</li><li><b>Add Points By Grade:</b> Upon course module completion,  adds as many points as the grade achieved in the activity.</li>
+$string['uponmodcompletion_help'] = '<ul><li><b>Add Points:</b> Upon course module completion, award the specified number of skill points. (Note: Entering negative numbers will result in a reduction of points.)</li><li><b>Add Points By Grade:</b> Adds as many points as the grade achieved in the activity, as soon as the learner is graded, also for a grade below the passing grade. When the grade changes, the points change with it.</li>
 <li><b>Set Level:</b> Upon course module completion, grant the points needed to reach the specified level, unless the student already has more points.</li>
 <li><b>Force Level:</b> Upon course module completion, adjust the points to match the amount required for the chosen level, regardless of the student\'s prior level/points. This may lead to students having fewer points than before.</li></ul>';
 $string['userpercentage'] = 'Percentage';

@@ -2,6 +2,9 @@
 
 ## 1.3 R4 (2026101403)
 
+- Help of *Upon activity completion*: *Points by grade* awards the points as soon as the learner is graded,
+  also for a failing grade; the help said "upon completion" (SKI-242).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
