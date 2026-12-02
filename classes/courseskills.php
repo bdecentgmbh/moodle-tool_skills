@@ -297,8 +297,8 @@ class courseskills extends \tool_skills\allocation_method {
 
             if ($coursepoints != $currentpoints) {
                 $updateskill = true; // Verified the course skill points updated, then update the user points.
-                $skillpoint = $skill->get_user_skill($userid)->points;
-                $skillpoint -= $currentpoints; // Remove the previously awarded course skill points.
+                // Remove the previously awarded course skill points, without going below 0.
+                $skillpoint = skills::points_after_revoke((int) $skill->get_user_skill($userid)->points, (int) $currentpoints);
 
                 // Update the skill point for the user.
                 $skill->set_userskill_points($userid, $skillpoint);
@@ -351,8 +351,8 @@ class courseskills extends \tool_skills\allocation_method {
             'methodid' => $csdata->id, 'method' => 'course'])
         ) {
             $currentpoints = $record->points; // Previous points user earned stored in the log.
-            $skillpoint = $skill->get_user_skill($userid)->points;
-            $skillpoint -= $currentpoints; // Remove the previously awarded course skill points.
+            // Remove the previously awarded course skill points, without going below 0 (SKI-239).
+            $skillpoint = skills::points_after_revoke((int) $skill->get_user_skill($userid)->points, (int) $currentpoints);
             // Update the skill point for the user.
             $skill->set_userskill_points($userid, $skillpoint);
             // Update the log of points earned from this instance to 0.

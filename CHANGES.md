@@ -2,6 +2,11 @@
 
 ## 1.3 R4 (2026101403)
 
+- Taking back the points of a course (disabling the skill in the course, or changing what the course awards)
+  no longer makes a user's points negative when a decay has removed some of them since: the points stop at
+  0. Activity skills takes back activity points the same way. Developers: `skills::points_after_revoke()`
+  (SKI-239).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
