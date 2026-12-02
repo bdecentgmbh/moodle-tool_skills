@@ -35,6 +35,7 @@ require_once($CFG->dirroot . '/admin/tool/skills/lib.php');
  * The Skills page of a course shows its skills, and learners their progress.
  *
  * @covers \tool_skills\helper::can_view_course_page
+ * @covers \tool_skills\helper::can_open_course_page
  * @covers \tool_skills\helper::get_award_label
  * @covers \tool_skills\helper::get_user_profile_skills_context
  * @covers \tool_skills\points_history::get_course_points
@@ -253,5 +254,33 @@ final class course_page_test extends \advanced_testcase {
     private function render_page(array $context): string {
         global $OUTPUT;
         return $OUTPUT->render_from_template('tool_skills/course_skills', $context);
+    }
+
+    /**
+     * A learner may open the Skills page of a course whose skills are all disabled: the page says the course awards
+     * no skills, although the course has no Skills tab (SKI-251). Without the capability, or with the profile
+     * Skills section disabled, the page stays closed.
+     */
+    public function test_open_page_of_a_course_without_skills(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course();
+        $context = \context_course::instance($course->id);
+        $student = $gen->create_and_enrol($course, 'student');
+        $skillid = $this->create_skill('Safety');
+        $this->enable_skill($course->id, $skillid, 40);
+        $DB->set_field('tool_skills', 'status', 0, ['id' => $skillid]);
+
+        $this->setUser($student);
+        $this->assertFalse(helper::can_view_course_page($context));
+        $this->assertTrue(helper::can_open_course_page($context));
+
+        set_config('profiledisplay', helper::PROFILEDISPLAY_DISABLED, 'tool_skills');
+        $this->assertFalse(helper::can_open_course_page($context));
+        set_config('profiledisplay', helper::PROFILEDISPLAY_DETAILED, 'tool_skills');
+
+        $this->setUser($gen->create_user());
+        $this->assertFalse(helper::can_open_course_page($context));
     }
 }

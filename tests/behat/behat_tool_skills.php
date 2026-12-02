@@ -35,6 +35,27 @@ use Behat\Gherkin\Node\{TableNode, PyStringNode};
  */
 class behat_tool_skills extends behat_base {
     /**
+     * Convert page names to URLs for steps like 'When I am on the "[identifier]" "tool_skills > [page type]" page'.
+     *
+     * Recognised page names are:
+     * | pagetype      | name meaning              | description                              |
+     * | Course skills | Course full or short name | The Skills page of a course (course.php) |
+     *
+     * @param string $type identifies which type of page this is, e.g. 'Course skills'.
+     * @param string $identifier identifies the particular page, e.g. 'Course 1'.
+     * @return moodle_url the corresponding URL.
+     * @throws Exception with a meaningful error message if the specified page cannot be found.
+     */
+    protected function resolve_page_instance_url(string $type, string $identifier): moodle_url {
+        switch (strtolower($type)) {
+            case 'course skills':
+                return new moodle_url('/admin/tool/skills/course.php', ['courseid' => $this->get_course_id($identifier)]);
+            default:
+                throw new Exception('Unrecognised tool_skills page type "' . $type . '."');
+        }
+    }
+
+    /**
      * Open the skills listing page.
      *
      * @Given /^I navigate to skills$/

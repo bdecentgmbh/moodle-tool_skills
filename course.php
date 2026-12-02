@@ -30,7 +30,8 @@ $course = get_course($courseid);
 $context = context_course::instance($course->id);
 
 require_login($course);
-if (!\tool_skills\helper::can_view_course_page($context)) {
+// A course without enabled skills shows a message (noskillsincourse) instead of an error (SKI-251).
+if (!\tool_skills\helper::can_open_course_page($context)) {
     throw new required_capability_exception($context, 'tool/skills:viewcourseskills', 'nopermissions', '');
 }
 
