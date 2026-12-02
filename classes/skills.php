@@ -497,6 +497,11 @@ class skills {
 
         // Points to earn this skill.
         $proficientpoint = $this->get_points_to_earnskill();
+        // A skill without levels has nothing to be proficient in: every points record, also with 0 points, would
+        // count otherwise (SKI-244).
+        if ($proficientpoint <= 0) {
+            return [];
+        }
         // User points.
         $userpoints = $DB->get_records('tool_skills_userpoints', ['skill' => $this->skillid]);
         $list = [];

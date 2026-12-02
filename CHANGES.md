@@ -2,6 +2,9 @@
 
 ## 1.3 R4 (2026101403)
 
+- *Skills* report source: *Users that are proficient in this skill* counts no users for a skill without
+  levels. It counted every user with a points record, also with 0 points (SKI-244).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
