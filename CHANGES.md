@@ -2,6 +2,9 @@
 
 ## 1.3 R4 (2026101403)
 
+- Accessibility: the enable switches of *Manage skills* and *Manage course skills* are named for screen
+  readers ("Enable Safety", on or off); the checkbox inside them only shows the state (SKI-246).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
