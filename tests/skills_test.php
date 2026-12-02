@@ -475,4 +475,30 @@ final class skills_test extends \advanced_testcase {
         $this->assertEquals(1, $DB->count_records('tool_skills', ['identitykey' => 'managedskill2']));
         $this->assertEquals('Updated Name', $DB->get_field('tool_skills', 'name', ['id' => $skillid]));
     }
+
+    /**
+     * Users are proficient when they reach the points of the highest level; a skill without levels has no
+     * proficient users, also not users with a points record (SKI-244).
+     */
+    public function test_get_proficient(): void {
+        $this->resetAfterTest();
+        $users = [];
+        foreach ([0, 40, 100, 150] as $points) {
+            $users[$points] = $this->getDataGenerator()->create_user()->id;
+        }
+        $withlevels = $this->create_skill();
+        $this->create_level($withlevels, 50);
+        $this->create_level($withlevels, 100);
+        $nolevels = $this->create_skill();
+        foreach ([$withlevels, $nolevels] as $skillid) {
+            foreach ($users as $points => $userid) {
+                skills::get($skillid)->set_userskill_points($userid, $points);
+            }
+        }
+
+        $proficient = skills::get($withlevels)->get_proficient();
+        sort($proficient);
+        $this->assertEquals([$users[100], $users[150]], $proficient);
+        $this->assertSame([], skills::get($nolevels)->get_proficient());
+    }
 }
