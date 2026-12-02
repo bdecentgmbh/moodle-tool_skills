@@ -2,6 +2,11 @@
 
 ## 1.3 R4 (2026101403)
 
+- Help texts and strings: the *Status* of a skill in a course has its own help (it used the help of the
+  skill's status, which said an enabled skill is added to all courses); the help of the skill's status and
+  of *Available in course categories* say what they do; confirmations without "Are you sure!"; "colour";
+  typos; unused strings removed (SKI-247).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
