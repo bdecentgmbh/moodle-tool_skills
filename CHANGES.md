@@ -2,6 +2,9 @@
 
 ## 1.3 R4 (2026101403)
 
+- Course skill form: *Points* must be a whole number other than 0, as on the activity form; text such as
+  "abc" was saved as 0 without an error. A negative number deducts points, as its help says (SKI-245).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
