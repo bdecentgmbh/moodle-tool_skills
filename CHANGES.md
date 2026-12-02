@@ -19,6 +19,8 @@
   levels. It counted every user with a points record, also with 0 points (SKI-244).
 - Course skill form: *Points* must be a whole number other than 0, as on the activity form; text such as
   "abc" was saved as 0 without an error. A negative number deducts points, as its help says (SKI-245).
+- Accessibility: the enable switches of *Manage skills* and *Manage course skills* are named for screen
+  readers ("Enable Safety", on or off); the checkbox inside them only shows the state (SKI-246).
 
 ## 1.3 R3 (2026101402)
 

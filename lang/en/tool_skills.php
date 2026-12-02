@@ -164,6 +164,7 @@ $string['skillsnothingtodisplay'] = 'Skills are not created yet or not in use, C
 $string['skillsotherspoint_desc'] = 'This table displays the points earned by other users in this skill. It provides an overview of the achievements and progress of peers within the same skill category';
 $string['skillsrpeort'] = 'Skills';
 $string['skillstats'] = 'Skill statistics';
+$string['skillstatusswitch'] = 'Enable {$a}';
 $string['skilltitle'] = 'Skill name';
 $string['skilltitle_help'] = 'Name of the skill';
 $string['skillusers'] = 'Users that have any points for skill';
