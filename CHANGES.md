@@ -42,6 +42,8 @@ Contains the changes of 1.3 R3 (below).
 - Archiving and restoring a skill show their confirmation message again.
 - Privacy: the points history is exported and deleted in the user's context; the manager of a manual
   change in the system context.
+- Skills page of a course: a learner who opens it in a course without enabled skills (an old link or a
+  bookmark) sees "This course awards no skills." instead of a permission error (SKI-251).
 - Developers: `skills::set_userskill_points()` takes a `points_change` describing the change; see the
   developer guide.
 - Management pages without the profile Skills section: the menu of a course's Skills pages has a

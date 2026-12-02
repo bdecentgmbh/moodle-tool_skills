@@ -262,10 +262,11 @@ class helper {
     }
 
     /**
-     * Whether the current user can open the Skills page of a course, which also shows its Skills tab.
+     * Whether the course gets a Skills tab: whether the current user can open its Skills page and there is something
+     * to see on it.
      *
-     * Users who manage the course's skills always can, so they can enable skills. Others need the
-     * capability, a course that awards a skill, and the Skills section of the profile not to be disabled.
+     * Users who manage the course's skills always get it, so they can enable skills. Others need to be allowed to
+     * open the page (can_open_course_page()) and a course that awards a skill.
      *
      * @param \context_course $context
      * @return bool
@@ -274,9 +275,25 @@ class helper {
         if (has_capability('tool/skills:managecourseskillslist', $context)) {
             return true;
         }
+        return self::can_open_course_page($context) && self::get_course_skills($context->instanceid);
+    }
+
+    /**
+     * Whether the current user may open the Skills page of a course, also when the course awards no skills: the page
+     * then says so, instead of a permission error for links from before the skills were disabled (SKI-251).
+     *
+     * Users who manage the course's skills always may. Others need the capability and the Skills section of the
+     * profile not to be disabled.
+     *
+     * @param \context_course $context
+     * @return bool
+     */
+    public static function can_open_course_page(\context_course $context): bool {
+        if (has_capability('tool/skills:managecourseskillslist', $context)) {
+            return true;
+        }
         return has_capability('tool/skills:viewcourseskills', $context)
-            && self::get_profile_display() !== self::PROFILEDISPLAY_DISABLED
-            && self::get_course_skills($context->instanceid);
+            && self::get_profile_display() !== self::PROFILEDISPLAY_DISABLED;
     }
 
     /**

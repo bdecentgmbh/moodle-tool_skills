@@ -82,6 +82,17 @@ Feature: Skills section on the user profile
     And "Manage course skills" "button" should not exist
 
   @javascript
+  Scenario: Learners who open the Skills page of a course without enabled skills see a message
+    Given I log in as "admin"
+    And I navigate to "Course 1" course skills
+    And I click on ".toolskills-status-switch" "css_element" in the "beginner" "table_row"
+    And ".toolskills-status-switch.action-show" "css_element" should exist in the "beginner" "table_row"
+    And I log out
+    When I am on the "Course 1" "tool_skills > Course skills" page logged in as student1
+    Then I should see "This course awards no skills."
+    And I should not see "you do not currently have permissions"
+
+  @javascript
   Scenario: With the Skills section disabled, learners get no Skills tab in the course
     Given the following config values are set as admin:
       | profiledisplay | 0 | tool_skills |
