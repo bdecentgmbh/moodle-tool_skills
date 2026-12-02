@@ -16,6 +16,8 @@
 }}
 {{!
     @template tool_skills/profile_skill_summary
+    @copyright  2026 bdecent GmbH <https://bdecent.de>
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
     Summary line of one skill in the Skills section of the user profile: the current level image, the
     skill name, the current level badge and the earned/total points. Used inside the toggle button of
@@ -31,6 +33,7 @@
     * name, hascurrentlevel, currentlevelname, hascurrentlevelcolor, currentlevelcolor, currentleveltextcolor
     * haslevelimage, levelimageurl
     * earned, hastotalpoints, pointstocomplete
+    * hidepoints - Optional: leave out the points, on a course's Skills page without a learner
 
     Example context (json):
     {
@@ -58,10 +61,12 @@
             <span class="badge rounded-pill toolskill-level-badge"
                 {{#hascurrentlevelcolor}}style="background-color: {{currentlevelcolor}}; color: {{currentleveltextcolor}};"{{/hascurrentlevelcolor}}>{{{currentlevelname}}}</span>
             {{/hascurrentlevel}}
+            {{^hidepoints}}
             <span class="toolskill-points"
                 title="{{#str}}earned, tool_skills{{/str}}: {{earned}}{{#hastotalpoints}} / {{pointstocomplete}}{{/hastotalpoints}}">
                 <span class="toolskill-earned">{{earned}}</span>{{#hastotalpoints}}<span class="toolskill-total text-muted">/{{pointstocomplete}}</span>{{/hastotalpoints}}
             </span>
+            {{/hidepoints}}
         </span>
     </span>
 </span>
