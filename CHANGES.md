@@ -13,6 +13,8 @@
   so they don't stay locked unnoticed; disabling or archiving a skill in *Manage skills* says how many it
   still restricts. With availability_skills 1.3 R2, the restriction tells learners that the skill can't be
   earned at the moment (SKI-241).
+- Help of *Upon activity completion*: *Points by grade* awards the points as soon as the learner is graded,
+  also for a failing grade; the help said "upon completion" (SKI-242).
 
 ## 1.3 R3 (2026101402)
 
