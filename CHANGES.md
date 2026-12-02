@@ -15,6 +15,8 @@
   earned at the moment (SKI-241).
 - Help of *Upon activity completion*: *Points by grade* awards the points as soon as the learner is graded,
   also for a failing grade; the help said "upon completion" (SKI-242).
+- *Skills* report source: *Users that are proficient in this skill* counts no users for a skill without
+  levels. It counted every user with a points record, also with 0 points (SKI-244).
 
 ## 1.3 R3 (2026101402)
 
