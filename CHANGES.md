@@ -2,6 +2,8 @@
 
 ## 1.4 (2026111800)
 
+Contains the changes of 1.3 R3 (below).
+
 - Skills page of a course: a **Skills** tab in each course that awards a skill opens *Skills in this
   course*, with a card per skill. Learners see their level and points, the points from this course and
   what the course and its activities award, with the points earned there; teachers see what the course
@@ -40,12 +42,6 @@
 - Archiving and restoring a skill show their confirmation message again.
 - Privacy: the points history is exported and deleted in the user's context; the manager of a manual
   change in the system context.
-- Privacy: the *Points awarded* export of a course lists the user's own course awards, each skill under
-  its own subpath. It could show another learner's award under the user's name, leave out the user's
-  own, and keep only one skill of a course that awards several (SKI-236).
-- Security (Activity skills): only users with `tool/skills:managecourseskillslist` in an activity can save
-  its award rule; before, any logged-in user could award themselves points through the form's web service
-  (SKI-233).
 - Developers: `skills::set_userskill_points()` takes a `points_change` describing the change; see the
   developer guide.
 - Management pages without the profile Skills section: the menu of a course's Skills pages has a
@@ -70,8 +66,7 @@
   rule, manual decays with the manager) are recorded in the points history.
 - Skills reports: new report source *Skill points history*.
 - Activity skills: activity awards on the course's Skills page and the Courses for skills page, and in the
-  points history; the profile lists only activities the learner sees. Security: only users who manage the
-  activity's skills can save its award rule (SKI-233, see above).
+  points history; the profile lists only activities the learner sees.
 - Skill progress and Level visuals: the current and next level follow the levels' points, not the order in
   the database.
 - Skill decay and Skill targets: the skill and cohort fields of the manual decay, decay rule and target
@@ -84,6 +79,12 @@
   decay pages their capabilities allow (*Manage skill decay rules*, *Skill decay queue*, *Manual skill
   decay*). They got an *Access denied* error, because the Skills section of Site administration is built
   for site administrators only. Skill decay 1.3 R2.
+- Security (Activity skills): only users with `tool/skills:managecourseskillslist` in an activity can save
+  its award rule; before, any logged-in user could award themselves points through the form's web service
+  (SKI-233). Activity skills 1.3 R3.
+- Privacy: the *Points awarded* export of a course lists the user's own course awards, each skill under
+  its own subpath. It could show another learner's award under the user's name, leave out the user's
+  own, and keep only one skill of a course that awards several (SKI-236).
 
 ## 1.3 R2 (2026101401)
 
