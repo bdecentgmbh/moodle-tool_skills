@@ -42,6 +42,10 @@ Contains the changes of 1.3 R3 (below).
 - Archiving and restoring a skill show their confirmation message again.
 - Privacy: the points history is exported and deleted in the user's context; the manager of a manual
   change in the system context.
+- Taking back the points of a course (disabling the skill in the course, or changing what the course awards)
+  no longer makes a user's points negative when a decay has removed some of them since: the points stop at
+  0. Activity skills takes back activity points the same way. Developers: `skills::points_after_revoke()`
+  (SKI-239).
 - Developers: `skills::set_userskill_points()` takes a `points_change` describing the change; see the
   developer guide.
 - Management pages without the profile Skills section: the menu of a course's Skills pages has a
