@@ -63,8 +63,10 @@ Feature: Configuring the tool_skills plugin on the "Skills" page, applying diffe
     Then I navigate to "Course 1" course skills
     Then I should see "Beginner"
     And I navigate to skills
+    And "a[role=switch][aria-checked=true][aria-label=\"Enable Beginner\"]" "css_element" should exist in the "beginner" "table_row"
     And I click on ".skill-item-actions .toolskills-status-switch" "css_element" in the "beginner" "table_row"
     And ".skill-item-actions .toolskills-status-switch.action-show" "css_element" should exist in the "beginner" "table_row"
+    And "a[role=switch][aria-checked=false][aria-label=\"Enable Beginner\"]" "css_element" should exist in the "beginner" "table_row"
     Then I navigate to "Course 1" course skills
     Then I should not see "Beginner"
 
