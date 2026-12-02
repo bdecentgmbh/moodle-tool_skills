@@ -448,4 +448,92 @@ class helper {
         $luminance = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
         return $luminance > 0.6 ? '#000000' : '#ffffff';
     }
+
+    /**
+     * The activities and sections whose access is restricted by a skill (availability_skills), in one course or all.
+     *
+     * Disabling a skill in a course or site-wide leaves these restrictions in place, and learners can't meet them while
+     * the skill can't be earned, so the pages that disable skills list them (SKI-241).
+     *
+     * @param int $skillid The skill, or 0 for every skill.
+     * @param int $courseid The course, or 0 for all courses.
+     * @return array[] Lists of objects with courseid, name (formatted) and url, keyed by skill id; activities before
+     *     sections, by course.
+     */
+    public static function get_skill_restrictions(int $skillid = 0, int $courseid = 0): array {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/course/lib.php');
+
+        $like = $DB->sql_like('availability', ':pattern');
+        $params = ['pattern' => '%"type":"skills"%'];
+        $where = $like;
+        if ($courseid) {
+            $where .= ' AND course = :courseid';
+            $params['courseid'] = $courseid;
+        }
+
+        // The skills a restriction tree refers to, also in nested restriction sets.
+        $skillsof = function (?string $availability) use ($skillid): array {
+            $found = [];
+            $stack = [$availability ? json_decode($availability) : null];
+            while ($stack) {
+                $node = array_pop($stack);
+                if (!is_object($node)) {
+                    continue;
+                }
+                if (($node->type ?? '') === 'skills' && !empty($node->skill) && (!$skillid || $node->skill == $skillid)) {
+                    $found[(int) $node->skill] = true;
+                }
+                foreach ($node->c ?? [] as $child) {
+                    $stack[] = $child;
+                }
+            }
+            return array_keys($found);
+        };
+
+        $list = [];
+        $cms = $DB->get_records_select('course_modules', $where, $params, 'course, id', 'id, course, availability');
+        foreach ($cms as $cm) {
+            foreach ($skillsof($cm->availability) as $id) {
+                $list[$id][] = (object) [
+                    'courseid' => (int) $cm->course,
+                    'name' => get_fast_modinfo($cm->course)->get_cm($cm->id)->get_formatted_name(),
+                    'url' => new \moodle_url('/course/modedit.php', ['update' => $cm->id]),
+                ];
+            }
+        }
+        $sections = $DB->get_records_select(
+            'course_sections',
+            $where,
+            $params,
+            'course, section',
+            'id, course, section, availability'
+        );
+        foreach ($sections as $section) {
+            foreach ($skillsof($section->availability) as $id) {
+                $list[$id][] = (object) [
+                    'courseid' => (int) $section->course,
+                    'name' => get_section_name($section->course, $section->section),
+                    'url' => new \moodle_url('/course/editsection.php', ['id' => $section->id]),
+                ];
+            }
+        }
+        return $list;
+    }
+
+    /**
+     * Warns, after a skill was disabled or archived site-wide, about the activities and sections it still restricts.
+     *
+     * @param int $skillid
+     * @return void
+     */
+    public static function notify_skill_restrictions(int $skillid): void {
+        $items = self::get_skill_restrictions($skillid)[$skillid] ?? [];
+        if ($items) {
+            \core\notification::warning(get_string('restrictedbyskillsitewide', 'tool_skills', (object) [
+                'count' => count($items),
+                'courses' => count(array_unique(array_column($items, 'courseid'))),
+            ]));
+        }
+    }
 }

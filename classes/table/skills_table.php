@@ -183,14 +183,20 @@ class skills_table extends \table_sql {
         $checkbox = html_writer::div(
             html_writer::empty_tag(
                 'input',
-                ['type' => 'checkbox', 'class' => $inputclass] + $checked
-            ) . html_writer::tag('span', '', ['class' => $labelclass]),
+                // The link around the switch is the control: the checkbox only shows the state (SKI-246).
+                ['type' => 'checkbox', 'class' => $inputclass, 'tabindex' => -1, 'aria-hidden' => 'true'] + $checked
+            ) . html_writer::tag('span', '', ['class' => $labelclass, 'aria-hidden' => 'true']),
             $switchclass
         );
         $statusurl = new \moodle_url($listurl, ['action' => ($row->status) ? 'disable' : 'enable']);
         $statusclass = ' toolskills-status-switch ';
         $statusclass .= $row->status ? 'action-hide' : 'action-show';
-        $actions[] = html_writer::link($statusurl->out(false), $checkbox, ['class' => $statusclass]);
+        $actions[] = html_writer::link($statusurl->out(false), $checkbox, [
+            'class' => $statusclass,
+            'role' => 'switch',
+            'aria-checked' => $row->status ? 'true' : 'false',
+            'aria-label' => get_string('skillstatusswitch', 'tool_skills', format_string($row->name)),
+        ]);
 
         // Archived.
         $actions[] = [

@@ -109,6 +109,26 @@ echo $OUTPUT->heading(get_string('assignskills', 'tool_skills'));
 // Skills description.
 echo get_string('assignskills_desc', 'tool_skills');
 
+// Restrictions by skills that can't be earned in this course still block learners: list them (SKI-241).
+$earnable = $DB->get_records_sql_menu(
+    "SELECT s.id, s.name
+       FROM {tool_skills} s
+       JOIN {tool_skills_courses} sc ON sc.skill = s.id AND sc.courseid = :courseid AND sc.status = 1
+      WHERE s.status = 1 AND s.archived = 0",
+    ['courseid' => $courseid]
+);
+foreach (\tool_skills\helper::get_skill_restrictions(0, $courseid) as $restrictingskill => $items) {
+    $skillname = $DB->get_field('tool_skills', 'name', ['id' => $restrictingskill]);
+    if (isset($earnable[$restrictingskill]) || $skillname === false) {
+        continue;
+    }
+    $a = (object) [
+        'skill' => format_string($skillname, true, ['context' => $context]),
+        'items' => implode(', ', array_map(fn($item) => html_writer::link($item->url, $item->name), $items)),
+    ];
+    echo $OUTPUT->notification(get_string('restrictedbyskill', 'tool_skills', $a), 'warning', false);
+}
+
 // Create skills button to create new skill.
 $createbutton = '';
 if (has_capability('tool/skills:manage', \context_system::instance())) {

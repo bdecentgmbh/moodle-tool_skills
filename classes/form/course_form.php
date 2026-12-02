@@ -68,7 +68,7 @@ class course_form extends \core_form\dynamic_form {
             skills::STATUS_ENABLE => get_string('enabled', 'tool_skills'),
         ];
         $mform->addElement('select', 'status', get_string('status', 'tool_skills'), $statusoptions);
-        $mform->addHelpButton('status', 'status', 'tool_skills');
+        $mform->addHelpButton('status', 'coursestatus', 'tool_skills');
 
         // Completion level — fetch first so we can conditionally show level-based options.
         $skill = $this->optional_param('skill', 0, PARAM_INT);
@@ -88,7 +88,8 @@ class course_form extends \core_form\dynamic_form {
 
         // Completion points element.
         $mform->addElement('text', 'points', get_string('completionpoints', 'tool_skills'));
-        $mform->setType('points', PARAM_INT);
+        // Raw text, so that validation() sees what was entered (PARAM_INT turns "abc" into 0); saved as an integer.
+        $mform->setType('points', PARAM_RAW_TRIMMED);
         $mform->hideIf('points', 'uponcompletion', 'neq', skills::COMPLETIONPOINTS);
         $mform->addHelpButton('points', 'completionpoints', 'tool_skills');
 
@@ -137,6 +138,8 @@ class course_form extends \core_form\dynamic_form {
         // teacher in one course from targeting another course's tool_skills_courses row via a crafted id.
         $courseid = $this->optional_param('courseid', 0, PARAM_INT);
         $record->courseid = $courseid;
+        // The points field is raw text for its validation (SKI-245); it is stored as an integer.
+        $record->points = (int) ($record->points ?? 0);
 
         // Reject a skill that is not available to this course, and a level that does not belong to it.
         if (!courseskills::is_skill_available_for_course((int) $record->skill, $courseid)) {
@@ -204,6 +207,29 @@ class course_form extends \core_form\dynamic_form {
             '/admin/tool/skills/manage/courselist.php',
             ['courseid' => $this->optional_param('courseid', 0, PARAM_INT)]
         );
+    }
+
+    /**
+     * Validate form submission.
+     *
+     * The points to award must be a whole number other than 0, as on the activity form; a negative number deducts
+     * points (see the help of the field). PARAM_INT turned text such as "abc" into 0 without an error (SKI-245).
+     *
+     * @param array $data
+     * @param array $files
+     * @return array
+     */
+    public function validation($data, $files): array {
+        $errors = parent::validation($data, $files);
+
+        if ((int) ($data['uponcompletion'] ?? 0) === skills::COMPLETIONPOINTS) {
+            $raw = trim((string) ($data['points'] ?? ''));
+            if (!preg_match('/^-?\d+$/', $raw) || (int) $raw === 0) {
+                $errors['points'] = get_string('error:numeric', 'tool_skills');
+            }
+        }
+
+        return $errors;
     }
 
     /**

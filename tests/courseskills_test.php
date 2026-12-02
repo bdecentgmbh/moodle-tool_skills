@@ -357,4 +357,69 @@ final class courseskills_test extends \advanced_testcase {
         $this->assertTrue(courseskills::level_belongs_to_skill($level, $skill1));
         $this->assertFalse(courseskills::level_belongs_to_skill($level, $skill2));
     }
+
+    /**
+     * A skill that is disabled or archived site-wide awards no points on course completion, although it is still
+     * enabled in the course (SKI-240).
+     */
+    public function test_skill_disabled_site_wide_awards_nothing(): void {
+        global $DB;
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($user->id, $course->id);
+        $disabled = $this->create_skill();
+        $archived = $this->create_skill();
+        $enabled = $this->create_skill();
+        foreach ([$disabled, $archived, $enabled] as $skillid) {
+            $this->assign_skill_to_course($course->id, $skillid, 1, skills::COMPLETIONPOINTS, 25);
+        }
+        $DB->set_field('tool_skills', 'status', 0, ['id' => $disabled]);
+        $DB->set_field('tool_skills', 'archived', 1, ['id' => $archived]);
+
+        $cs = courseskills::get($course->id);
+        $this->assertEquals([$enabled], array_values(array_map(fn($skill) => $skill->get_id(), $cs->get_instance_skills())));
+
+        $this->complete_course($course, $user);
+        $cs->manage_course_completions($user->id, [], null);
+
+        $points = $DB->get_records_menu('tool_skills_userpoints', ['userid' => $user->id], '', 'skill, points');
+        $this->assertEquals([$enabled => 25], $points);
+    }
+
+    /**
+     * Disabling a skill in a course takes back the course's points without making the user's points negative,
+     * also when a decay has removed some of them in the meantime (SKI-239).
+     */
+    public function test_disabling_a_course_skill_after_a_decay_does_not_go_below_zero(): void {
+        global $DB;
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($user->id, $course->id);
+        $skillid = $this->create_skill();
+        $courseskillid = $this->assign_skill_to_course($course->id, $skillid, 1, skills::COMPLETIONPOINTS, 30);
+
+        $this->complete_course($course, $user);
+        courseskills::get($course->id)->manage_course_completions($user->id, [], null);
+        $this->assertEquals(30, $DB->get_field('tool_skills_userpoints', 'points', ['skill' => $skillid, 'userid' => $user->id]));
+
+        // A decay removes 10 points.
+        skills::get($skillid)->set_userskill_points($user->id, 20);
+
+        // The skill is switched off in the course.
+        $DB->set_field('tool_skills_courses', 'status', 0, ['id' => $courseskillid]);
+        courseskills::get($course->id)->manage_users_completion($skillid, false);
+
+        $this->assertEquals(0, $DB->get_field('tool_skills_userpoints', 'points', ['skill' => $skillid, 'userid' => $user->id]));
+    }
+
+    /**
+     * Taking back an award never makes the points negative, and taking back a deduction adds its points again.
+     */
+    public function test_points_after_revoke(): void {
+        $this->assertSame(20, skills::points_after_revoke(50, 30));
+        $this->assertSame(0, skills::points_after_revoke(20, 30));
+        $this->assertSame(0, skills::points_after_revoke(0, 30));
+        $this->assertSame(-5, skills::points_after_revoke(-5, 30));
+        $this->assertSame(60, skills::points_after_revoke(10, -50));
+    }
 }

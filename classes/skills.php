@@ -414,6 +414,20 @@ class skills {
     }
 
     /**
+     * The points left when points awarded earlier are taken back: never below 0, unless they already were.
+     *
+     * A decay may have removed some of the awarded points in the meantime, so subtracting the whole award could
+     * make the points negative (SKI-239). Taking back a negative award (a deduction) adds its points again.
+     *
+     * @param int $points The user's current points.
+     * @param int $awarded The points awarded earlier that are taken back.
+     * @return int
+     */
+    public static function points_after_revoke(int $points, int $awarded): int {
+        return max(min(0, $points), $points - $awarded);
+    }
+
+    /**
      * Increase the points.
      *
      * @param allocation_method $skillobj
@@ -497,6 +511,11 @@ class skills {
 
         // Points to earn this skill.
         $proficientpoint = $this->get_points_to_earnskill();
+        // A skill without levels has nothing to be proficient in: every points record, also with 0 points, would
+        // count otherwise (SKI-244).
+        if ($proficientpoint <= 0) {
+            return [];
+        }
         // User points.
         $userpoints = $DB->get_records('tool_skills_userpoints', ['skill' => $this->skillid]);
         $list = [];
