@@ -1,5 +1,7 @@
 # Changes
 
+## 1.3 R4 (2026101403)
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
