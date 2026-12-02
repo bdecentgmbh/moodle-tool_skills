@@ -2,6 +2,12 @@
 
 ## 1.3 R4 (2026101403)
 
+- Restrictions by skills: *Manage course skills* lists the activities and sections whose access is restricted
+  by a skill that can't be earned in the course (disabled there, or disabled or archived in *Manage skills*),
+  so they don't stay locked unnoticed; disabling or archiving a skill in *Manage skills* says how many it
+  still restricts. With availability_skills 1.3 R2, the restriction tells learners that the skill can't be
+  earned at the moment (SKI-241).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the
