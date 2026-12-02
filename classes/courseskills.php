@@ -114,12 +114,19 @@ class courseskills extends \tool_skills\allocation_method {
     public function get_instance_skills($skillid = null): array {
         global $DB;
 
-        $condition = ['courseid' => $this->courseid, 'status' => 1];
+        // Only skills that are enabled in the course and site-wide award points: a skill disabled or archived in
+        // Manage skills keeps its course settings, but awards nothing (SKI-240).
+        $sql = "SELECT sc.id, sc.skill
+                  FROM {tool_skills_courses} sc
+                  JOIN {tool_skills} s ON s.id = sc.skill
+                 WHERE sc.courseid = :courseid AND sc.status = 1 AND s.status = 1 AND s.archived = 0";
+        $params = ['courseid' => $this->courseid];
         if ($skillid !== null) {
-            $condition['skill'] = $skillid;
+            $sql .= " AND sc.skill = :skillid";
+            $params['skillid'] = $skillid;
         }
 
-        $skills = $DB->get_records('tool_skills_courses', $condition);
+        $skills = $DB->get_records_sql($sql, $params);
 
         return array_map(fn($sk) => skills::get($sk->skill), $skills);
     }

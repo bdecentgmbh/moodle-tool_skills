@@ -357,4 +357,32 @@ final class courseskills_test extends \advanced_testcase {
         $this->assertTrue(courseskills::level_belongs_to_skill($level, $skill1));
         $this->assertFalse(courseskills::level_belongs_to_skill($level, $skill2));
     }
+
+    /**
+     * A skill that is disabled or archived site-wide awards no points on course completion, although it is still
+     * enabled in the course (SKI-240).
+     */
+    public function test_skill_disabled_site_wide_awards_nothing(): void {
+        global $DB;
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($user->id, $course->id);
+        $disabled = $this->create_skill();
+        $archived = $this->create_skill();
+        $enabled = $this->create_skill();
+        foreach ([$disabled, $archived, $enabled] as $skillid) {
+            $this->assign_skill_to_course($course->id, $skillid, 1, skills::COMPLETIONPOINTS, 25);
+        }
+        $DB->set_field('tool_skills', 'status', 0, ['id' => $disabled]);
+        $DB->set_field('tool_skills', 'archived', 1, ['id' => $archived]);
+
+        $cs = courseskills::get($course->id);
+        $this->assertEquals([$enabled], array_values(array_map(fn($skill) => $skill->get_id(), $cs->get_instance_skills())));
+
+        $this->complete_course($course, $user);
+        $cs->manage_course_completions($user->id, [], null);
+
+        $points = $DB->get_records_menu('tool_skills_userpoints', ['userid' => $user->id], '', 'skill, points');
+        $this->assertEquals([$enabled => 25], $points);
+    }
 }

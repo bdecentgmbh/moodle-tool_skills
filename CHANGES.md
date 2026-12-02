@@ -42,6 +42,8 @@ Contains the changes of 1.3 R3 (below).
 - Archiving and restoring a skill show their confirmation message again.
 - Privacy: the points history is exported and deleted in the user's context; the manager of a manual
   change in the system context.
+- A skill that is disabled or archived in *Manage skills* no longer awards points on course completion in
+  courses where it is still enabled; Activity skills no longer awards points for it either (SKI-240).
 - Developers: `skills::set_userskill_points()` takes a `points_change` describing the change; see the
   developer guide.
 - Management pages without the profile Skills section: the menu of a course's Skills pages has a
