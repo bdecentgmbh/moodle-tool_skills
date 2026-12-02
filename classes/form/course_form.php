@@ -68,7 +68,7 @@ class course_form extends \core_form\dynamic_form {
             skills::STATUS_ENABLE => get_string('enabled', 'tool_skills'),
         ];
         $mform->addElement('select', 'status', get_string('status', 'tool_skills'), $statusoptions);
-        $mform->addHelpButton('status', 'status', 'tool_skills');
+        $mform->addHelpButton('status', 'coursestatus', 'tool_skills');
 
         // Completion level — fetch first so we can conditionally show level-based options.
         $skill = $this->optional_param('skill', 0, PARAM_INT);

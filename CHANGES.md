@@ -42,6 +42,10 @@ Contains the changes of 1.3 R3 (below).
 - Archiving and restoring a skill show their confirmation message again.
 - Privacy: the points history is exported and deleted in the user's context; the manager of a manual
   change in the system context.
+- Help texts and strings: the *Status* of a skill in a course has its own help (it used the help of the
+  skill's status, which said an enabled skill is added to all courses); the help of the skill's status and
+  of *Available in course categories* say what they do; confirmations without "Are you sure!"; "colour";
+  typos; unused strings removed (SKI-247).
 - Developers: `skills::set_userskill_points()` takes a `points_change` describing the change; see the
   developer guide.
 - Management pages without the profile Skills section: the menu of a course's Skills pages has a
