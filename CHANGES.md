@@ -21,6 +21,10 @@
   "abc" was saved as 0 without an error. A negative number deducts points, as its help says (SKI-245).
 - Accessibility: the enable switches of *Manage skills* and *Manage course skills* are named for screen
   readers ("Enable Safety", on or off); the checkbox inside them only shows the state (SKI-246).
+- Help texts and strings: the *Status* of a skill in a course has its own help (it used the help of the
+  skill's status, which said an enabled skill is added to all courses); the help of the skill's status and
+  of *Available in course categories* say what they do; confirmations without "Are you sure!"; "colour";
+  typos; unused strings removed (SKI-247).
 
 ## 1.3 R3 (2026101402)
 
