@@ -6,6 +6,8 @@
   no longer makes a user's points negative when a decay has removed some of them since: the points stop at
   0. Activity skills takes back activity points the same way. Developers: `skills::points_after_revoke()`
   (SKI-239).
+- A skill that is disabled or archived in *Manage skills* no longer awards points on course completion in
+  courses where it is still enabled; Activity skills no longer awards points for it either (SKI-240).
 
 ## 1.3 R3 (2026101402)
 
