@@ -9,6 +9,7 @@ hooks, the points history and the events Skills provides. For using Skills, see 
 - [Pills in the profile Skills section](#pills-in-the-profile-skills-section)
 - [Points history](#points-history)
 - [Events](#events)
+- [HUD of Level Maps](#hud-of-level-maps)
 - [Behat steps](#behat-steps)
 
 ## Pills in the profile Skills section
@@ -144,6 +145,23 @@ awards something.
 
 Observe them in `db/events.php` like any Moodle event, for example to notify a learner who reached a
 level.
+
+## HUD of Level Maps
+
+When the course format Levels (format_levels, with its HUD) is installed, Skills adds the learner's rank to the HUD of
+the immersive level maps, through the hook `\format_levels\hook\hud_widgets` (`db/hooks.php`,
+`hook_callbacks::levels_hud()`). Without format_levels the hook is never dispatched, so neither plugin depends on the
+other.
+
+The widget (`output\levels_hud_rank`, template `tool_skills/levels_hud_rank`) sits below the pilot: the skill, the level
+the learner has reached site-wide, a bar to the next level and "+N here", the points from this course in the points
+history. With several skills in the course it shows the one with the most points from this course, then the one the
+course awards the most points for. It shows nothing when the course awards no skill or the learner may not open the
+course's Skills page (`helper::can_open_course_page()`), for example when the profile Skills section is disabled.
+
+The HUD is built again when a popup of an activity closes, so points that Activity skills awards on completion show at
+once. Scripts follow the change with the event `format_levels/hud:updated` of format_levels; the server side has
+`skill_level_reached`.
 
 ## Behat steps
 
