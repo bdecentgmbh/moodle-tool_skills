@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- HUD of Level Maps: with the course format Levels, the HUD of the immersive level maps shows the learner's rank in
+  the course's skill, a bar to the next level and the points from this course (SKI-254).
+
 ## 1.4 (2026111800)
 
 Contains the changes of 1.3 R3 (below).
