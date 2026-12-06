@@ -126,6 +126,7 @@ $string['levelshudhere'] = '+{$a} here';
 $string['levelshudnorank'] = 'No level yet';
 $string['levelshudrank'] = '{$a->skill}: {$a->rank}. {$a->points} points to {$a->next}.';
 $string['levelshudrankmax'] = '{$a->skill}: {$a->rank}, the highest level.';
+$string['levelshudtonext'] = '{$a}% to the next rank';
 $string['levelsimage'] = 'Level #{$a} image';
 $string['levelsimage_help'] = 'Upload an image that depicts Level of skill. This will be used for visualization.';
 $string['levelsname'] = 'Level #{$a} name';

@@ -18,7 +18,7 @@
     @template tool_skills/levels_hud_rank
 
     The rank of a learner in the skill of a course, on the HUD of the level maps of format_levels. Uses the colours of
-    the HUD.
+    the HUD. Where the HUD draws the progress as a ring around the pilot (ring), the widget is text only.
 
     Example context (json):
     {
@@ -30,10 +30,13 @@
         "here": 40,
         "hashere": true,
         "herelabel": "+40 here",
-        "label": "Navigation: Cadet II. 60 points to Pilot."
+        "label": "Navigation: Cadet II. 60 points to Pilot.",
+        "ring": false,
+        "tonext": "62% to the next rank"
     }
 }}
 <div class="tool-skills-levels-hud" data-skillid="{{skillid}}" data-points="{{points}}">
+    {{^ring}}
     <div class="levels-hud-row">
         <span class="text-truncate">{{skill}} · <span class="levels-hud-title">{{rank}}</span></span>
         {{#hashere}}<span class="levels-hud-muted text-nowrap">{{herelabel}}</span>{{/hashere}}
@@ -42,4 +45,9 @@
         aria-label="{{label}}">
         <span style="width: {{percent}}%"></span>
     </div>
+    {{/ring}}
+    {{#ring}}
+    <div class="text-truncate">{{skill}} · <span class="levels-hud-title">{{rank}}</span></div>
+    <div class="levels-hud-muted text-truncate tool-skills-levels-hud-detail">{{tonext}}{{#tonext}}{{#hashere}} · {{/hashere}}{{/tonext}}{{#hashere}}{{herelabel}}{{/hashere}}</div>
+    {{/ring}}
 </div>

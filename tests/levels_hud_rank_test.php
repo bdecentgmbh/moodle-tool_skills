@@ -176,5 +176,18 @@ final class levels_hud_rank_test extends \advanced_testcase {
         $widgets = $hook->get_widgets($hook::SLOT_PILOT);
         $this->assertSame(['tool_skills_rank'], array_column($widgets, 'name'));
         $this->assertInstanceOf(levels_hud_rank::class, $widgets[0]['widget']);
+
+        // Where the format draws a ring around the pilot, the progress fills it and the widget has no bar of its own.
+        if (method_exists($hook, 'get_pilot_progress')) {
+            global $PAGE;
+            $progress = $hook->get_pilot_progress();
+            $this->assertSame('tool_skills_rank', $progress['name']);
+            $this->assertIsInt($progress['percent']);
+            $this->assertStringContainsString('Navigation', $progress['label']);
+            $data = $widgets[0]['widget']->export_for_template($PAGE->get_renderer('core'));
+            $this->assertTrue($data['ring']);
+            $html = $PAGE->get_renderer('core')->render_from_template('tool_skills/levels_hud_rank', $data);
+            $this->assertStringNotContainsString('progressbar', $html);
+        }
     }
 }

@@ -3,7 +3,9 @@
 ## Unreleased
 
 - HUD of Level Maps: with the course format Levels, the HUD of the immersive level maps shows the learner's rank in
-  the course's skill, a bar to the next level and the points from this course (SKI-254).
+  the course's skill, a bar to the next level and the points from this course (SKI-254). Where the format draws a
+  ring around the pilot, the progress to the next level fills the ring instead of a bar of its own, so that it does
+  not look like the bar of the level.
 
 ## 1.4 (2026111800)
 

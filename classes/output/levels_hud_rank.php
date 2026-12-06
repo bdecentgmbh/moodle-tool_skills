@@ -34,6 +34,9 @@ use tool_skills\skills;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class levels_hud_rank implements named_templatable, renderable {
+    /** @var bool Whether the HUD shows the progress as a ring around the pilot. */
+    protected $ring = false;
+
     /**
      * Constructor.
      *
@@ -92,12 +95,22 @@ class levels_hud_rank implements named_templatable, renderable {
     }
 
     /**
-     * Export the rank: the skill, the level reached, the way to the next level and the points from this course.
+     * Whether the HUD shows the progress to the next rank as a ring around the pilot, so the widget has no bar.
      *
-     * @param renderer_base $output
-     * @return array
+     * @param bool $ring
+     * @return void
      */
-    public function export_for_template(renderer_base $output): array {
+    public function set_ring(bool $ring): void {
+        $this->ring = $ring;
+    }
+
+    /**
+     * Get the progress of the learner to the next rank of the skill.
+     *
+     * @return array percent (100 at the highest rank), label, the current rank and the next one (null at the top), and
+     *     the points of the learner.
+     */
+    public function get_progress(): array {
         $userskill = $this->skill->get_user_skill($this->userid, false);
         $points = $userskill ? (int) $userskill->points : 0;
         $current = null;
@@ -111,22 +124,41 @@ class levels_hud_rank implements named_templatable, renderable {
         }
         $from = $current ? (int) $current->points : 0;
         $percent = $next ? (int) floor(($points - $from) / max(1, (int) $next->points - $from) * 100) : 100;
-        $here = points_history::get_course_points($this->userid, $this->skill->get_id(), $this->courseid);
         $skillname = format_string($this->skill->get_name());
         $rank = $current ? format_string($current->name) : get_string('levelshudnorank', 'tool_skills');
         return [
-            'skillid' => $this->skill->get_id(),
-            'skill' => $skillname,
-            'rank' => $rank,
-            'points' => $points,
             'percent' => $percent,
-            'here' => $here,
-            'hashere' => $here > 0,
-            'herelabel' => get_string('levelshudhere', 'tool_skills', $here),
+            'points' => $points,
+            'rank' => $rank,
+            'next' => $next,
             'label' => $next
                 ? get_string('levelshudrank', 'tool_skills', ['skill' => $skillname, 'rank' => $rank,
                     'next' => format_string($next->name), 'points' => (int) $next->points - $points])
                 : get_string('levelshudrankmax', 'tool_skills', ['skill' => $skillname, 'rank' => $rank]),
+        ];
+    }
+
+    /**
+     * Export the rank for the template.
+     *
+     * @param renderer_base $output
+     * @return array
+     */
+    public function export_for_template(renderer_base $output): array {
+        $progress = $this->get_progress();
+        $here = points_history::get_course_points($this->userid, $this->skill->get_id(), $this->courseid);
+        return [
+            'skillid' => $this->skill->get_id(),
+            'skill' => format_string($this->skill->get_name()),
+            'rank' => $progress['rank'],
+            'points' => $progress['points'],
+            'percent' => $progress['percent'],
+            'here' => $here,
+            'hashere' => $here > 0,
+            'herelabel' => get_string('levelshudhere', 'tool_skills', $here),
+            'label' => $progress['label'],
+            'ring' => $this->ring,
+            'tonext' => $progress['next'] ? get_string('levelshudtonext', 'tool_skills', $progress['percent']) : '',
         ];
     }
 }
