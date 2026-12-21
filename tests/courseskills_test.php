@@ -413,6 +413,62 @@ final class courseskills_test extends \advanced_testcase {
     }
 
     /**
+     * Changing what a course awards applies the difference in one step, so a decay since is kept (SKI-257).
+     *
+     * @dataProvider course_points_change_provider
+     * @param int $awarded Points the course awarded first.
+     * @param int $decay Points a decay removed afterwards.
+     * @param int $changed Points the course awards after the change.
+     * @param int $expected The user's points afterwards.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('course_points_change_provider')]
+    public function test_changing_the_course_points_after_a_decay(int $awarded, int $decay, int $changed, int $expected): void {
+        global $DB;
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($user->id, $course->id);
+        $skillid = $this->create_skill();
+        $courseskillid = $this->assign_skill_to_course($course->id, $skillid, 1, skills::COMPLETIONPOINTS, $awarded);
+        $condition = ['skill' => $skillid, 'userid' => $user->id];
+
+        $this->complete_course($course, $user);
+        courseskills::get($course->id)->manage_course_completions($user->id, [], null);
+        $this->assertEquals($awarded, $DB->get_field('tool_skills_userpoints', 'points', $condition));
+
+        skills::get($skillid)->set_userskill_points($user->id, $awarded - $decay);
+
+        $DB->set_field('tool_skills_courses', 'points', $changed, ['id' => $courseskillid]);
+        courseskills::get($course->id)->manage_course_completions($user->id, [], null);
+
+        $this->assertEquals($expected, $DB->get_field('tool_skills_userpoints', 'points', $condition));
+        $this->assertEquals($changed, $DB->get_field('tool_skills_awardlogs', 'points', $condition + ['method' => 'course']));
+    }
+
+    /**
+     * Course points before and after the change, with a decay in between.
+     *
+     * @return array
+     */
+    public static function course_points_change_provider(): array {
+        return [
+            'lower points, the decay is kept, stops at 0' => [50, 30, 30, 0],
+            'lower points, the decay is kept' => [50, 10, 30, 20],
+            'higher points' => [50, 30, 70, 40],
+        ];
+    }
+
+    /**
+     * The points after an award is replaced: the difference in one step, never below 0 (SKI-257).
+     */
+    public function test_points_after_change(): void {
+        $this->assertSame(0, skills::points_after_change(10, 40, 20));
+        $this->assertSame(30, skills::points_after_change(10, 20, 40));
+        $this->assertSame(60, skills::points_after_change(50, 40, 50));
+        $this->assertSame(-5, skills::points_after_change(-5, 40, 20));
+        $this->assertSame(15, skills::points_after_change(10, -10, -5));
+    }
+
+    /**
      * Taking back an award never makes the points negative, and taking back a deduction adds its points again.
      */
     public function test_points_after_revoke(): void {

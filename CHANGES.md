@@ -25,6 +25,10 @@
   skill's status, which said an enabled skill is added to all courses); the help of the skill's status and
   of *Available in course categories* say what they do; confirmations without "Are you sure!"; "colour";
   typos; unused strings removed (SKI-247).
+- Changing what a course awards after a decay keeps the decay: the difference between the old and the new
+  points is applied in one step (stopping at 0), so lower points can no longer leave a user with more points
+  than before. Activity skills applies changed points and grades the same way. Developers:
+  `skills::points_after_change()`, `skills::change_points()` (SKI-257).
 
 ## 1.3 R3 (2026101402)
 
