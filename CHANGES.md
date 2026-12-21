@@ -28,6 +28,9 @@
 - Help of the *Status* of a skill in a course: disabling the skill takes back the points for completing the
   course; points already earned from its activities are kept. The help said all points the course awarded
   are taken back (SKI-255).
+- Help of *Points by grade*: says when the points follow a new grade (assignment graded again, another quiz
+  attempt) and that grade changes in the gradebook and manual grading of quiz questions don't change them.
+  The help said the points always change with the grade (SKI-256).
 
 ## 1.3 R3 (2026101402)
 
