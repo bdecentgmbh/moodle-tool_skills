@@ -303,12 +303,20 @@ class courseskills extends \tool_skills\allocation_method {
             $updateskill = false; // No need to update the points until the course skill is updated in its points.
 
             if ($coursepoints != $currentpoints) {
-                $updateskill = true; // Verified the course skill points updated, then update the user points.
-                // Remove the previously awarded course skill points, without going below 0.
-                $skillpoint = skills::points_after_revoke((int) $skill->get_user_skill($userid)->points, (int) $currentpoints);
+                if ($csdata->uponcompletion == skills::COMPLETIONPOINTS) {
+                    // Apply the difference to the earlier award in one step, so a decay since isn't lost (SKI-257).
+                    $skill->change_points($this, $userid, (int) $currentpoints, (int) $csdata->points);
+                } else {
+                    $updateskill = true; // Verified the course skill points updated, then update the user points.
+                    // Remove the previously awarded course skill points, without going below 0.
+                    $skillpoint = skills::points_after_revoke(
+                        (int) $skill->get_user_skill($userid)->points,
+                        (int) $currentpoints
+                    );
 
-                // Update the skill point for the user.
-                $skill->set_userskill_points($userid, $skillpoint);
+                    // Update the skill point for the user.
+                    $skill->set_userskill_points($userid, $skillpoint);
+                }
             }
         }
 

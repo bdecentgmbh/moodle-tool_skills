@@ -31,6 +31,10 @@
 - Help of *Points by grade*: says when the points follow a new grade (assignment graded again, another quiz
   attempt) and that grade changes in the gradebook and manual grading of quiz questions don't change them.
   The help said the points always change with the grade (SKI-256).
+- Changing what a course awards after a decay keeps the decay: the difference between the old and the new
+  points is applied in one step (stopping at 0), so lower points can no longer leave a user with more points
+  than before. Activity skills applies changed points and grades the same way. Developers:
+  `skills::points_after_change()`, `skills::change_points()` (SKI-257).
 
 ## 1.3 R3 (2026101402)
 
