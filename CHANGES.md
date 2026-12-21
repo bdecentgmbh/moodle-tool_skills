@@ -25,6 +25,9 @@
   skill's status, which said an enabled skill is added to all courses); the help of the skill's status and
   of *Available in course categories* say what they do; confirmations without "Are you sure!"; "colour";
   typos; unused strings removed (SKI-247).
+- Help of *Points by grade*: says when the points follow a new grade (assignment graded again, another quiz
+  attempt) and that grade changes in the gradebook and manual grading of quiz questions don't change them.
+  The help said the points always change with the grade (SKI-256).
 
 ## 1.3 R3 (2026101402)
 
