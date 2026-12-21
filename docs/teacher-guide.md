@@ -30,8 +30,9 @@ Each skill row has an **Edit** action; use it to enable the skill and configure 
 
 Select **Edit** on a skill and set:
 
-- **Status** — **Enabled** activates the skill for this course so learners can earn it; **Disabled**
-  leaves it off.
+- **Status** — **Enabled** activates the skill for this course so learners can earn it. **Disabled**: the
+  course and its activities award nothing more for this skill, and the points for completing the course are
+  taken back. Points already earned from its activities are kept.
 - **Upon course completion** — what completing the course does (see below).
 
 Only skills that are available to your course's category can be enabled here.

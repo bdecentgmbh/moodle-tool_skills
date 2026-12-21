@@ -25,6 +25,9 @@
   skill's status, which said an enabled skill is added to all courses); the help of the skill's status and
   of *Available in course categories* say what they do; confirmations without "Are you sure!"; "colour";
   typos; unused strings removed (SKI-247).
+- Help of the *Status* of a skill in a course: disabling the skill takes back the points for completing the
+  course; points already earned from its activities are kept. The help said all points the course awarded
+  are taken back (SKI-255).
 
 ## 1.3 R3 (2026101402)
 
