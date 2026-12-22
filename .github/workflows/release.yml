@@ -26,9 +26,12 @@ name: Release
 #   BDECENT_STAGING_AUTH     Repository secret: "user:password" of staging.bdecent.de's basic auth.
 #   MOODLE_MARKETPLACE_TOKEN Organisation secret (public repositories): API token of a maintainer at
 #                            https://marketplace.moodle.com/account/security.
+# Trigger: "published" runs a pre-release (GitHub sends no "prereleased" for a pre-release published from a draft),
+# "released" runs a release and the promotion of a pre-release. A release published as such sends both; the
+# "published" event of a release is skipped, so it runs once.
 on:
   release:
-    types: [prereleased, released]
+    types: [published, released]
   workflow_dispatch:
     inputs:
       tag:
@@ -49,6 +52,7 @@ permissions:
 jobs:
   prepare:
     name: Check the release
+    if: ${{ github.event_name != 'release' || github.event.action == 'released' || github.event.action == 'prereleased' || (github.event.action == 'published' && github.event.release.prerelease) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
