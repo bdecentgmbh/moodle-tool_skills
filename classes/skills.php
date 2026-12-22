@@ -414,6 +414,52 @@ class skills {
     }
 
     /**
+     * The points left when points awarded earlier are taken back: never below 0, unless they already were.
+     *
+     * A decay may have removed some of the awarded points in the meantime, so subtracting the whole award could
+     * make the points negative (SKI-239). Taking back a negative award (a deduction) adds its points again.
+     *
+     * @param int $points The user's current points.
+     * @param int $awarded The points awarded earlier that are taken back.
+     * @return int
+     */
+    public static function points_after_revoke(int $points, int $awarded): int {
+        return max(min(0, $points), $points - $awarded);
+    }
+
+    /**
+     * The points after an earlier award is replaced by a new one: never below 0, unless they already were.
+     *
+     * The difference between the two awards is applied in one step. Taking back the earlier award and adding the
+     * new one in two steps stops at 0 in between and so loses a decay that removed points since: a lower grade
+     * could then give more points than before (SKI-257).
+     *
+     * @param int $points The user's current points.
+     * @param int $previous The points awarded earlier.
+     * @param int $new The points awarded now.
+     * @return int
+     */
+    public static function points_after_change(int $points, int $previous, int $new): int {
+        return self::points_after_revoke($points, $previous - $new);
+    }
+
+    /**
+     * Replace the points an allocation method awarded earlier with a new award, in one update (SKI-257).
+     *
+     * @param allocation_method $skillobj
+     * @param int $userid
+     * @param int $previous The points awarded earlier, as logged.
+     * @param int $points The points awarded now.
+     *
+     * @return void
+     */
+    public function change_points($skillobj, int $userid, int $previous, int $points) {
+        $userskill = $this->get_user_skill($userid);
+        $this->set_userskill_points($userid, self::points_after_change((int) $userskill->points, $previous, $points));
+        $this->create_user_point_award($skillobj, $userid, $points);
+    }
+
+    /**
      * Increase the points.
      *
      * @param allocation_method $skillobj
@@ -497,6 +543,11 @@ class skills {
 
         // Points to earn this skill.
         $proficientpoint = $this->get_points_to_earnskill();
+        // A skill without levels has nothing to be proficient in: every points record, also with 0 points, would
+        // count otherwise (SKI-244).
+        if ($proficientpoint <= 0) {
+            return [];
+        }
         // User points.
         $userpoints = $DB->get_records('tool_skills_userpoints', ['skill' => $this->skillid]);
         $list = [];

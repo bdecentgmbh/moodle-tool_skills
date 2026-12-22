@@ -182,4 +182,46 @@ final class helper_test extends \advanced_testcase {
         $total = helper::get_courses_skill_points([$course1->id, $course2->id]);
         $this->assertEquals(150, $total);
     }
+
+    /**
+     * The activities and sections restricted by a skill, also in nested restriction sets, per course (SKI-241).
+     */
+    public function test_get_skill_restrictions(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course(['numsections' => 2]);
+        $other = $gen->create_course();
+        $condition = fn(int $skillid) => ['type' => 'skills', 'skill' => $skillid, 'ct' => 1, 'points' => 10];
+        $tree = fn(array $conditions) => json_encode([
+            'op' => '&', 'c' => $conditions, 'showc' => array_fill(0, count($conditions), true),
+        ]);
+
+        $direct = $gen->create_module('page', ['course' => $course->id, 'name' => 'Direct']);
+        $nested = $gen->create_module('page', ['course' => $course->id, 'name' => 'Nested']);
+        $otherskill = $gen->create_module('page', ['course' => $course->id, 'name' => 'Other skill']);
+        $elsewhere = $gen->create_module('page', ['course' => $other->id, 'name' => 'Elsewhere']);
+        $DB->set_field('course_modules', 'availability', $tree([$condition(5)]), ['id' => $direct->cmid]);
+        $DB->set_field('course_modules', 'availability', $tree([
+            ['type' => 'date', 'd' => '>=', 't' => 1],
+            ['op' => '|', 'c' => [['type' => 'date', 'd' => '<', 't' => 2], $condition(5)]],
+        ]), ['id' => $nested->cmid]);
+        $DB->set_field('course_modules', 'availability', $tree([$condition(6)]), ['id' => $otherskill->cmid]);
+        $DB->set_field('course_modules', 'availability', $tree([$condition(5)]), ['id' => $elsewhere->cmid]);
+        $DB->set_field('course_sections', 'availability', $tree([$condition(5)]), ['course' => $course->id, 'section' => 2]);
+        rebuild_course_cache($course->id, true);
+        rebuild_course_cache($other->id, true);
+
+        $names = fn(array $items) => array_map(fn($item) => $item->name, $items);
+        $incourse = helper::get_skill_restrictions(0, $course->id);
+        $this->assertEquals([5, 6], array_keys($incourse));
+        $this->assertSame(['Direct', 'Nested', get_section_name($course->id, 2)], $names($incourse[5]));
+        $this->assertSame(['Other skill'], $names($incourse[6]));
+
+        $sitewide = helper::get_skill_restrictions(5);
+        $this->assertEquals([5], array_keys($sitewide));
+        $this->assertCount(4, $sitewide[5]);
+        $this->assertEquals([$course->id, $other->id], array_values(array_unique(array_column($sitewide[5], 'courseid'))));
+        $this->assertSame([], helper::get_skill_restrictions(7));
+    }
 }

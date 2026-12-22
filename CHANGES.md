@@ -1,5 +1,41 @@
 # Changes
 
+## 1.3 R4 (2026101403)
+
+- Taking back the points of a course (disabling the skill in the course, or changing what the course awards)
+  no longer makes a user's points negative when a decay has removed some of them since: the points stop at
+  0. Activity skills takes back activity points the same way. Developers: `skills::points_after_revoke()`
+  (SKI-239).
+- A skill that is disabled or archived in *Manage skills* no longer awards points on course completion in
+  courses where it is still enabled; Activity skills no longer awards points for it either (SKI-240).
+- Restrictions by skills: *Manage course skills* lists the activities and sections whose access is restricted
+  by a skill that can't be earned in the course (disabled there, or disabled or archived in *Manage skills*),
+  so they don't stay locked unnoticed; disabling or archiving a skill in *Manage skills* says how many it
+  still restricts. With availability_skills 1.3 R2, the restriction tells learners that the skill can't be
+  earned at the moment (SKI-241).
+- Help of *Upon activity completion*: *Points by grade* awards the points as soon as the learner is graded,
+  also for a failing grade; the help said "upon completion" (SKI-242).
+- *Skills* report source: *Users that are proficient in this skill* counts no users for a skill without
+  levels. It counted every user with a points record, also with 0 points (SKI-244).
+- Course skill form: *Points* must be a whole number other than 0, as on the activity form; text such as
+  "abc" was saved as 0 without an error. A negative number deducts points, as its help says (SKI-245).
+- Accessibility: the enable switches of *Manage skills* and *Manage course skills* are named for screen
+  readers ("Enable Safety", on or off); the checkbox inside them only shows the state (SKI-246).
+- Help texts and strings: the *Status* of a skill in a course has its own help (it used the help of the
+  skill's status, which said an enabled skill is added to all courses); the help of the skill's status and
+  of *Available in course categories* say what they do; confirmations without "Are you sure!"; "colour";
+  typos; unused strings removed (SKI-247).
+- Help of the *Status* of a skill in a course: disabling the skill takes back the points for completing the
+  course; points already earned from its activities are kept. The help said all points the course awarded
+  are taken back (SKI-255).
+- Help of *Points by grade*: says when the points follow a new grade (assignment graded again, another quiz
+  attempt) and that grade changes in the gradebook and manual grading of quiz questions don't change them.
+  The help said the points always change with the grade (SKI-256).
+- Changing what a course awards after a decay keeps the decay: the difference between the old and the new
+  points is applied in one step (stopping at 0), so lower points can no longer leave a user with more points
+  than before. Activity skills applies changed points and grades the same way. Developers:
+  `skills::points_after_change()`, `skills::change_points()` (SKI-257).
+
 ## 1.3 R3 (2026101402)
 
 - Skill decay (Skills bundle): managers and other users who are not site administrators can open the

@@ -166,4 +166,31 @@ final class course_form_test extends \advanced_testcase {
         $this->assertCount(1, $rows);
         $this->assertEquals(75, reset($rows)->points);
     }
+
+    /**
+     * Points must be a whole number other than 0: text such as "abc" was saved as 0. Negative numbers deduct
+     * points, as on the activity form and as the help says (SKI-245).
+     */
+    public function test_points_must_be_a_whole_number(): void {
+        global $DB;
+        $course = $this->getDataGenerator()->create_course();
+        $skillid = $this->create_skill();
+        $submit = function (string $points) use ($course, $skillid): array {
+            $data = course_form::mock_ajax_submit([
+                'courseid' => $course->id, 'skill' => $skillid, 'status' => 1,
+                'uponcompletion' => skills::COMPLETIONPOINTS, 'points' => $points, 'level' => 0,
+            ]);
+            return \core_form\external\dynamic_form::execute(course_form::class, http_build_query($data, '', '&'));
+        };
+        $saved = fn() => $DB->get_field('tool_skills_courses', 'points', ['courseid' => $course->id, 'skill' => $skillid]);
+
+        foreach (['abc', '', '12.5', '0'] as $invalid) {
+            $this->assertFalse($submit($invalid)['submitted'], "'{$invalid}' was accepted");
+            $this->assertFalse($saved());
+        }
+        $this->assertTrue($submit('-50')['submitted']);
+        $this->assertEquals(-50, $saved());
+        $this->assertTrue($submit(' 25 ')['submitted']);
+        $this->assertEquals(25, $saved());
+    }
 }

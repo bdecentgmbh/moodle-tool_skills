@@ -85,6 +85,7 @@ if ($action !== null && confirm_sesskey()) {
             if ($skill->archive_skill()) {
                 // Notification to user for skill deleted success.
                 \core\notification::success(get_string('skillsarchived', 'tool_skills'));
+                \tool_skills\helper::notify_skill_restrictions($skillid);
             }
             break;
         case 'active':
@@ -97,6 +98,7 @@ if ($action !== null && confirm_sesskey()) {
         case "disable":
             // Disable the skill.
             $skill->update_status(false);
+            \tool_skills\helper::notify_skill_restrictions($skillid);
             break;
         case "enable":
             // Enable the skill.
